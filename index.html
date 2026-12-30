@@ -25,10 +25,6 @@
       color: #f7d774; text-transform: uppercase;
       text-shadow: 0 2px 10px rgba(0,0,0,0.85);
     }
-    .header p {
-      margin-top: 6px; font-size: 12px; color: rgba(255,255,255,0.65);
-      letter-spacing: 0.04em;
-    }
 
     .controls {
       position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
@@ -50,45 +46,149 @@
     .btn.active {
       background: #f7d774; color: #16140c; font-weight: 600;
     }
-    .btn-card {
-      background: linear-gradient(135deg, #d81b60, #ad1457);
-      color: #fff; font-weight: 600;
-    }
-    .btn-card:hover { filter: brightness(1.1); }
 
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.72);
-      display: none; align-items: center; justify-content: center;
-      z-index: 50; padding: 20px; backdrop-filter: blur(6px);
+    /* 3D Açılan Zarf Modalı */
+    .envelope-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(4, 4, 8, 0.78);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 60; padding: 20px;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.35s ease;
+      perspective: 1200px;
     }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      width: 100%; max-width: 400px;
-      background: linear-gradient(160deg, #1b1822, #121017);
-      border: 1px solid rgba(247, 215, 116, 0.35);
-      border-radius: 20px; padding: 28px 24px; text-align: center;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.75);
-      animation: popIn 0.25s ease;
+    .envelope-backdrop.open {
+      opacity: 1; pointer-events: auto;
     }
-    @keyframes popIn {
-      from { transform: scale(0.92); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
+
+    .envelope-stage {
+      position: relative;
+      width: min(340px, 88vw);
+      height: 220px;
+      transform: scale(0.7) rotateX(18deg) translateY(40px);
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
     }
-    .modal .emoji { font-size: 32px; margin-bottom: 10px; }
-    .modal h2 { font-size: 20px; color: #f7d774; margin-bottom: 14px; font-weight: 600; }
-    .modal p { font-size: 14.5px; line-height: 1.65; color: #e8e6ee; margin-bottom: 20px; }
-    .modal .sign { font-style: italic; color: #f48fb1; font-size: 14px; margin-bottom: 18px; }
-    .modal-close {
-      border: none; background: #f7d774; color: #16140c;
-      padding: 10px 24px; border-radius: 999px; font-weight: 600;
-      font-size: 13px; cursor: pointer;
+    .envelope-backdrop.open .envelope-stage {
+      transform: scale(1) rotateX(0deg) translateY(38px);
+    }
+
+    /* Zarf gövde (arka) */
+    .env-back {
+      position: absolute; inset: 0;
+      background: #e6dac6;
+      border-radius: 6px;
+      box-shadow: 0 28px 65px rgba(0,0,0,0.85);
+      z-index: 1;
+    }
+
+    /* Zarfın içinden yükselen not kâğıdı */
+    .env-letter {
+      position: absolute;
+      left: 14px; right: 14px; bottom: 12px;
+      height: 255px;
+      background: linear-gradient(180deg, #fffdf9 0%, #f7f1e3 100%);
+      border: 1px solid #dfd3bd;
+      border-radius: 6px;
+      padding: 22px 20px 18px;
+      text-align: center;
+      color: #2b241d;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.22);
+      z-index: 2;
+      transform: translateY(0);
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.35s, box-shadow 0.4s ease;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .envelope-backdrop.open .env-letter {
+      transform: translateY(-135px);
+      z-index: 4;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.42);
+    }
+    .env-letter .emoji { font-size: 24px; margin-bottom: 4px; }
+    .env-letter h2 {
+      font-size: 18px; color: #b71c4a; margin-bottom: 8px;
+      font-weight: 700; letter-spacing: 0.02em;
+    }
+    .env-letter p {
+      font-size: 13.5px; line-height: 1.6; color: #3a3027;
+      margin-bottom: 10px;
+    }
+    .env-letter .sign {
+      font-style: italic; font-weight: 600; color: #b71c4a; font-size: 13px;
+      margin-bottom: 10px;
+    }
+    .env-close {
+      align-self: center;
+      border: none; background: #d81b60; color: #fff;
+      padding: 8px 22px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+      transition: filter 0.2s ease;
+    }
+    .env-close:hover { filter: brightness(1.1); }
+
+    /* Zarf ön cep (üçgen katlamalar) */
+    .env-front {
+      position: absolute; inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      overflow: hidden;
+      border-radius: 6px;
+    }
+    .env-front::before {
+      content: "";
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, #f3eadb 0%, #e9decb 100%);
+      clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%);
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .env-front::after {
+      content: "";
+      position: absolute; inset: 0;
+      background: linear-gradient(0deg, #dfd2bc 0%, #eee4d3 100%);
+      clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+      border-top: 1px solid rgba(0,0,0,0.06);
+    }
+
+    /* Açılan üst kapak */
+    .env-flap {
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 58%;
+      background: linear-gradient(180deg, #efe5d4 0%, #e2d4bd 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transform: rotateX(0deg);
+      transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1), z-index 0s linear 0.25s;
+      z-index: 5;
+      backface-visibility: visible;
+    }
+    .envelope-backdrop.open .env-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    /* Kırmızı mühür */
+    .env-seal {
+      position: absolute; top: 52%; left: 50%;
+      width: 34px; height: 34px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #e53935, #9b1010);
+      border: 2px solid #7c0c0c;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.35);
+      z-index: 6;
+      display: flex; align-items: center; justify-content: center;
+      color: #ffd7d7; font-size: 14px;
+      transition: opacity 0.25s ease;
+    }
+    .envelope-backdrop.open .env-seal {
+      opacity: 0; pointer-events: none;
     }
   </style>
 </head>
 <body>
   <div class="header">
-    <h1>Senin İçin Nergis Buketi</h1>
-    <p>Çevirmek için sürükle · Yakınlaştırmak için kaydır / iki parmak kullan</p>
+    <h1>SENİN İÇİN NERGİS BUKETİ</h1>
   </div>
 
   <div id="canvas-container"></div>
@@ -98,20 +198,30 @@
     <button class="btn active" data-light="studio">Stüdyo</button>
     <button class="btn" data-light="candle">Mum Işığı</button>
     <button class="btn" data-light="gold">Altın Parıltı</button>
-    <button class="btn btn-card" id="btn-card">Yılbaşı Notu</button>
   </div>
 
-  <div class="modal-backdrop" id="modal">
-    <div class="modal">
-      <div class="emoji">🌼✨</div>
-      <h2>Mutlu Yıllar Sevgilim</h2>
-      <p>
-        Yeni yılda her günün bu nergisler kadar taze, parlak ve huzurlu geçsin.
-        Solmayan bu buket gibi, yeni yılın da sana hep güzellikler getirmesini diliyorum.
-        İyi ki varsın!
-      </p>
-      <div class="sign">Seni çok seviyorum ❤️</div>
-      <button class="modal-close" id="btn-close-modal">Kapat</button>
+  <!-- 3D Açılan Zarf & Yılbaşı Notu -->
+  <div class="envelope-backdrop" id="env-modal">
+    <div class="envelope-stage">
+      <div class="env-back"></div>
+      <div class="env-letter">
+        <div>
+          <div class="emoji">🌼✨</div>
+          <h2>Mutlu Yıllar Sevgilim</h2>
+          <p>
+            Yeni yılda her günün bu nergisler kadar taze, parlak ve huzurlu geçsin.
+            Solmayan bu buket gibi, yeni yılın da sana hep güzellikler getirmesini diliyorum.
+            İyi ki varsın!
+          </p>
+        </div>
+        <div>
+          <div class="sign">Seni çok seviyorum ❤️</div>
+          <button class="env-close" id="btn-close-env">Kapat</button>
+        </div>
+      </div>
+      <div class="env-front"></div>
+      <div class="env-flap"></div>
+      <div class="env-seal">♥</div>
     </div>
   </div>
 
@@ -207,10 +317,10 @@
       }
     }
 
-    // 2. Kıvrımlı Buket Kâğıdı (kırık beyaz & krem gölgeli)
+    // 2. Kıvrımlı Buket Kâğıdı
     const paperColors = [0xe8e2d8, 0xd8d0c3, 0xcbc2b4, 0xf0ebe3];
     for (let y = -18; y <= 14; y++) {
-      const t = (y + 18) / 32; // 0 -> alt, 1 -> üst yaka
+      const t = (y + 18) / 32;
       const baseR = 4.2 + Math.pow(t, 1.15) * 18.5;
       const steps = Math.max(24, Math.floor(baseR * 7.5));
       for (let s = 0; s < steps; s++) {
@@ -228,7 +338,7 @@
       }
     }
 
-    // 3. Kurdele & Fiyong (canlı koyu pembe / magenta)
+    // 3. Kurdele & Fiyong
     const ribbonColors = [0xd81b60, 0xc2185b, 0xe91e63, 0xad1457];
     for (let y = -11; y <= -7; y++) {
       const t = (y + 18) / 32;
@@ -241,7 +351,6 @@
         addVoxel(Math.cos(theta) * (r + pleat), y, Math.sin(theta) * (r + pleat), col, 0.03);
       }
     }
-    // Ön kurdele fiyongu ve sarkan uçlar
     const bowCenter = new THREE.Vector3(0, -9, 9.8);
     for (let dy = -2; dy <= 2; dy++) {
       for (let dx = -2; dx <= 2; dx++) {
@@ -258,7 +367,6 @@
         addVoxel(bx, by + 1, bz, 0xd81b60, 0.03);
         addVoxel(bx, by - 1, bz, 0xc2185b, 0.03);
       }
-      // Sarkan kurdele uçları
       for (let i = 0; i <= 13; i++) {
         const u = i / 13;
         const tx = side * (1.2 + u * 4.5 + Math.sin(u * 4) * 0.8);
@@ -269,7 +377,7 @@
       }
     }
 
-    // 4. Koyu Zümrüt ve Çimen Yeşili Yapraklar (beyaz çiçeklere güçlü kontrast)
+    // 4. Koyu Zümrüt & Çimen Yeşili Yapraklar
     const leafColors = [0x0f5132, 0x146c43, 0x198754, 0x2ea043];
     for (let i = 0; i < 110; i++) {
       const theta = rand() * Math.PI * 2;
@@ -286,7 +394,6 @@
         addVoxel(px, py, pz, col, 0.04);
       }
     }
-    // İç dolgu yeşil yastık
     for (let i = 0; i < 1100; i++) {
       const r = Math.sqrt(rand()) * 19.5;
       const theta = rand() * Math.PI * 2;
@@ -310,13 +417,11 @@
         );
       };
 
-      // Kısa yeşil çiçek tabanı (kalyks)
       for (let h = -2.5; h <= 0; h += 0.8) {
         const p = toWorld(0, h, 0);
         addVoxel(p.x, p.y, p.z, 0x146c43, 0.03);
       }
 
-      // 6 adet belirgin beyaz taç yaprak
       const petalColors = [0xf2f5f7, 0xe4e9ee, 0xd8dfe6];
       for (let p = 0; p < 6; p++) {
         const angle = (p / 6) * Math.PI * 2;
@@ -337,7 +442,6 @@
         }
       }
 
-      // Altın sarısı borazan taç (korona) + ateş turuncusu fırfırlı kenar
       for (let h = 0.2; h <= 3.6; h += 0.6) {
         const t = (h - 0.2) / 3.4;
         const cupR = 1.35 + t * 1.25;
@@ -348,28 +452,24 @@
           const lx = Math.cos(ang) * (cupR + ruffle);
           const lz = Math.sin(ang) * (cupR + ruffle);
           const wp = toWorld(lx, h, lz);
-          let col = 0xffcc00; // altın sarısı
-          if (t > 0.78) col = 0xe63900; // mercan / koyu turuncu kenar
-          else if (t > 0.52) col = 0xff8c00; // sıcak turuncu geçiş
+          let col = 0xffcc00;
+          if (t > 0.78) col = 0xe63900;
+          else if (t > 0.52) col = 0xff8c00;
           addVoxel(wp.x, wp.y, wp.z, col, 0.02);
         }
       }
 
-      // Merkez polenler
       const pCenter = toWorld(0, 1.4, 0);
       addVoxel(pCenter.x, pCenter.y, pCenter.z, 0xfff066, 0.01);
       addVoxel(pCenter.x + 0.6, pCenter.y, pCenter.z, 0xffaa00, 0.01);
       addVoxel(pCenter.x - 0.6, pCenter.y, pCenter.z, 0xffaa00, 0.01);
     }
 
-    // 24 adet nergis çiçeği (4 katmanlı dolgun kubbe)
     const placements = [
-      // Tepe (4)
       { pos: [0, 32, 0], dir: [0, 1, 0.06], s: 1.05 },
       { pos: [-8, 30, 5], dir: [-0.35, 0.9, 0.22], s: 0.98 },
       { pos: [8, 30, 5], dir: [0.35, 0.9, 0.22], s: 0.98 },
       { pos: [0, 29.5, -8.5], dir: [0, 0.9, -0.38], s: 1.0 },
-      // Üst orta halka (7)
       { pos: [-14, 25.5, 9], dir: [-0.55, 0.76, 0.35], s: 0.95 },
       { pos: [14, 25.5, 9], dir: [0.55, 0.76, 0.35], s: 0.95 },
       { pos: [-5, 26, 13.5], dir: [-0.22, 0.78, 0.58], s: 0.96 },
@@ -377,7 +477,6 @@
       { pos: [-14, 25.5, -8.5], dir: [-0.58, 0.74, -0.34], s: 0.95 },
       { pos: [14, 25.5, -8.5], dir: [0.58, 0.74, -0.34], s: 0.95 },
       { pos: [0, 25.5, -15], dir: [0, 0.74, -0.66], s: 0.95 },
-      // Dış orta halka (7)
       { pos: [0, 19.8, 20.2], dir: [0, 0.45, 0.89], s: 1.0 },
       { pos: [19, 19.2, 10.5], dir: [0.78, 0.44, 0.42], s: 0.96 },
       { pos: [-19, 19.2, 10.5], dir: [-0.78, 0.44, 0.42], s: 0.96 },
@@ -385,7 +484,6 @@
       { pos: [-20.5, 19, -2.5], dir: [-0.9, 0.42, -0.12], s: 0.94 },
       { pos: [16, 19.2, -14], dir: [0.68, 0.44, -0.58], s: 0.94 },
       { pos: [-16, 19.2, -14], dir: [-0.68, 0.44, -0.58], s: 0.94 },
-      // Alt sarkan kenar (6)
       { pos: [-11.5, 15, 19.5], dir: [-0.45, 0.28, 0.85], s: 0.92 },
       { pos: [11.5, 15, 19.5], dir: [0.45, 0.28, 0.85], s: 0.92 },
       { pos: [21.5, 14.5, 5], dir: [0.94, 0.25, 0.22], s: 0.90 },
@@ -398,13 +496,10 @@
       buildDaffodil(new THREE.Vector3(...f.pos), new THREE.Vector3(...f.dir), f.s);
     });
 
-    // InstancedMesh ile yüksek performanslı çizim
+    // InstancedMesh
     const voxels = Array.from(voxelMap.values());
     const boxGeo = new THREE.BoxGeometry(0.92, 0.92, 0.92);
-    const boxMat = new THREE.MeshStandardMaterial({
-      roughness: 0.68,
-      metalness: 0.04
-    });
+    const boxMat = new THREE.MeshStandardMaterial({ roughness: 0.68, metalness: 0.04 });
 
     const mesh = new THREE.InstancedMesh(boxGeo, boxMat, voxels.length);
     const dummy = new THREE.Object3D();
@@ -418,6 +513,52 @@
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     scene.add(mesh);
+
+    // 6. Buketin Ön-Sağ Kısmına İliştirilmiş 3D Zarf / Not Kartı
+    const envGroup = new THREE.Group();
+    envGroup.position.set(8.5, 2.5, 15.8);
+    envGroup.rotation.set(-0.22, 0.36, -0.14);
+
+    // İnce ahşap/altın çubuk (bukete tutturulmuş hissi)
+    const stickGeo = new THREE.CylinderGeometry(0.18, 0.14, 14, 8);
+    const stickMat = new THREE.MeshStandardMaterial({ color: 0xc29b61, roughness: 0.6 });
+    const stick = new THREE.Mesh(stickGeo, stickMat);
+    stick.position.set(0, -6.5, -0.35);
+    envGroup.add(stick);
+
+    // Zarf gövdesi
+    const envBodyGeo = new THREE.BoxGeometry(8.6, 5.8, 0.45);
+    const envBodyMat = new THREE.MeshStandardMaterial({ color: 0xf5ecd9, roughness: 0.72, metalness: 0.02 });
+    const envBody = new THREE.Mesh(envBodyGeo, envBodyMat);
+    envGroup.add(envBody);
+
+    // Zarf üst üçgen kapak çizgisi
+    const flapShape = new THREE.Shape();
+    flapShape.moveTo(-4.2, 2.8);
+    flapShape.lineTo(4.2, 2.8);
+    flapShape.lineTo(0, -0.2);
+    flapShape.closePath();
+    const flapGeo = new THREE.ShapeGeometry(flapShape);
+    const flapMat = new THREE.MeshStandardMaterial({ color: 0xe6d8be, roughness: 0.75, side: THREE.DoubleSide });
+    const flapMesh = new THREE.Mesh(flapGeo, flapMat);
+    flapMesh.position.z = 0.26;
+    envGroup.add(flapMesh);
+
+    // Kırmızı balmumu mühür
+    const sealGeo = new THREE.CylinderGeometry(0.85, 0.9, 0.32, 18);
+    const sealMat = new THREE.MeshStandardMaterial({ color: 0xc62828, roughness: 0.42, metalness: 0.1 });
+    const sealMesh = new THREE.Mesh(sealGeo, sealMat);
+    sealMesh.rotation.x = Math.PI / 2;
+    sealMesh.position.set(0, 0.0, 0.34);
+    envGroup.add(sealMesh);
+
+    // Kolay tıklanabilmesi için görünmez geniş dokunma alanı
+    const hitGeo = new THREE.BoxGeometry(11.5, 9, 3.5);
+    const hitMat = new THREE.MeshBasicMaterial({ visible: false });
+    const hitMesh = new THREE.Mesh(hitGeo, hitMat);
+    envGroup.add(hitMesh);
+
+    scene.add(envGroup);
 
     // Hafif arka plan parıltı yıldızları
     const starGeo = new THREE.BufferGeometry();
@@ -434,6 +575,48 @@
     starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
     const starMat = new THREE.PointsMaterial({ color: 0xffe8a3, size: 0.55, transparent: true, opacity: 0.45 });
     scene.add(new THREE.Points(starGeo, starMat));
+
+    // Raycaster: 3D zarfa tıklama / dokunma algılama
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    const envModal = document.getElementById('env-modal');
+    let pointerDownPos = { x: 0, y: 0 };
+
+    function setPointer(event) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+    }
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      pointerDownPos = { x: e.clientX, y: e.clientY };
+    });
+
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+      if (dist > 8) return; // Sürükleme hareketiyse tıklama sayma
+      setPointer(e);
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObject(envGroup, true);
+      if (hits.length > 0) {
+        envModal.classList.add('open');
+      }
+    });
+
+    renderer.domElement.addEventListener('pointermove', (e) => {
+      setPointer(e);
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObject(envGroup, true);
+      container.style.cursor = hits.length > 0 ? 'pointer' : 'grab';
+    });
+
+    // Zarf kapatma
+    document.getElementById('btn-close-env').addEventListener('click', () => {
+      envModal.classList.remove('open');
+    });
+    envModal.addEventListener('click', (e) => {
+      if (e.target === envModal) envModal.classList.remove('open');
+    });
 
     // UI Kontrolleri
     const btnRotate = document.getElementById('btn-rotate');
@@ -471,19 +654,18 @@
       });
     });
 
-    const modal = document.getElementById('modal');
-    document.getElementById('btn-card').addEventListener('click', () => modal.classList.add('open'));
-    document.getElementById('btn-close-modal').addEventListener('click', () => modal.classList.remove('open'));
-    modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
-
     window.addEventListener('resize', () => {
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
+    // Zarf için çok hafif canlı nefes alma / salınım
+    const clock = new THREE.Clock();
     function animate() {
       requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+      envGroup.position.y = 2.5 + Math.sin(t * 1.8) * 0.25;
       controls.update();
       renderer.render(scene, camera);
     }
